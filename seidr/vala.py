@@ -310,6 +310,8 @@ def vika_af(stund: ᛋᛏᚢᚾᛞ) -> str:
 def helgisiðr() -> int:
     rǫk = ᚲᛁᛟᚱ.ArgumentParser()
     rǫk.add_argument("--draumr", action="store_true", help="án andans, til reynslu")
+    rǫk.add_argument("--aptr", action="store_true",
+                     help="kveða aptr, þótt vikan hafi þegar spá")
     args = rǫk.parse_args()
 
     nú = ᛋᛏᚢᚾᛞ.now(ᛒᛖᛚᛏᛁ.utc)
@@ -320,10 +322,24 @@ def helgisiðr() -> int:
     annálar = minni.lesa_annála(leið)
     fyrri = [a for a in annálar if a.get("vika") != vika]
 
+    # Vǫlvan mælir eitt sinn í viku. Áðr kvað hon at nýju við hverja breyting
+    # á seiðnum — V39 var kveðin þrisvar á einu kveldi, ok spá V48 hefði horfit
+    # óséð. Nú stendr spá vikunnar þegar hon er kveðin; síðari gjǫrðir sömu
+    # viku rísta hofit einungis at nýju ór henni.
+    til = next((a for a in annálar if a.get("vika") == vika), None)
+    endrrista = til is not None and not args.draumr and not args.aptr
+
     brunnr, háttr = "draumr", "—"
     teikn = {"skap": None}
     if args.draumr:
         spá = draumr()
+    elif endrrista:
+        spá = til
+        brunnr, háttr = til.get("brunnr", "—"), til.get("háttr", "—")
+        teikn = {"skap": til.get("skap")}
+        dagr_heiti = til.get("dagr_heiti", dagr_heiti)
+        print(f"Vika {vika} á þegar spá: '{til['titill']}'. "
+              "Hon stendr; hofit ristr at nýju.", file=ᚷᚨᛈ.stderr)
     else:
         teikn = heimr.safna_teiknum(nú)
         rúss = ᚺᛚᚢᛏ.random() < 0.2   # sjaldan fellr rúnneskan á tunguna (~1 af 5)
@@ -369,7 +385,7 @@ def helgisiðr() -> int:
 
     ᚺᛟᚠ.mkdir(parents=True, exist_ok=True)
 
-    skrá_spá = {
+    skrá_spá = dict(til) if endrrista else {
         "titill": spá["titill"],
         "vísur": spá["vísur"],
         "vika": vika,
@@ -389,21 +405,23 @@ def helgisiðr() -> int:
     if not args.draumr:
         leið.write_text(ᚱᚢᚾ.dumps(annálar, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # hjartsláttr hofsins — svá at þǫgn sjáist innan viku, eigi eptir sjau
-    (ᚺᛟᚠ / "heilsa.json").write_text(
-        ᚱᚢᚾ.dumps(
-            {
-                "þǫgn": False,
-                "síðasta_spá": nú.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "vika": vika,
-                "brunnr": brunnr,
-                "annálar": len(annálar),
-            },
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    # hjartsláttr hofsins — svá at þǫgn sjáist innan viku, eigi eptir sjau.
+    # Endrristing er eigi spá; hjartsláttrinn ber stund spárinnar sjálfrar.
+    if not endrrista:
+        (ᚺᛟᚠ / "heilsa.json").write_text(
+            ᚱᚢᚾ.dumps(
+                {
+                    "þǫgn": False,
+                    "síðasta_spá": nú.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "vika": vika,
+                    "brunnr": brunnr,
+                    "annálar": len(annálar),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
     # hofit sjálft (index.html)
     (ᚺᛟᚠ / "index.html").write_text(

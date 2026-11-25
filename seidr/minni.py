@@ -11,10 +11,15 @@ import re as ᛚᛖᛁᛏ                   # leit — mynstr í orðum
 from collections import Counter as ᛏᚨᛚ
 
 # Orð sem bera enga merking í samanburði
+# V42 þagði at nokkru af því at "like" stóð á lista slitinna orða — ok þá var
+# andanum bannat at gera líkingar. Smáorð eru eigi myndir; þau slitna eigi.
 ᛋᛏᛟᛈ = frozenset("""
 the a an and or but in of on at to for from by with as is are was were be been
 that this these those it its his her their our we you i not no yet each all
 what when where while through into over under again then than so if
+like your they them upon every will shall still only there here more most
+some such have being across before after within without until among about
+would could should which whose until toward towards against along beyond
 """.split())
 
 # Hversu líkt má nýtt kvæði vera hinu gamla áðr en þat telst endrtekning

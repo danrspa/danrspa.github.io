@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "0 6 * * 1"        # hvern mánadag at dögun (06:00 UTC)
   workflow_dispatch:           # vekja vǫlvuna at vild
+    inputs:
+      aptr:
+        description: "Kveða aptr þessa viku, þótt hon hafi þegar spá"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -46,7 +51,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           MISTRAL_API_KEY:    ${{ secrets.MISTRAL_API_KEY }}
           GEMINI_API_KEY:     ${{ secrets.GEMINI_API_KEY }}
-        run: python seidr/vala.py
+        run: python seidr/vala.py ${{ inputs.aptr && '--aptr' || '' }}
 
       # Ritat ávallt — líka þótt vǫlvan hafi þagat. Þǫgnin sjálf er gjǫrð í
       # geymslunni, ok heldr helgisiðnum lifandi (60-daga reglan).
@@ -93,5 +98,38 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: hof
+      # V48: GitHub sjálfr hnaut ("Fetching artifact metadata failed"). Spáin
+      # var kveðin ok rist, en birtist aldri, ok engi vissi — í viku.
       - id: birta
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Bíða, ef birtingin hnaut
+        if: steps.birta.outcome == 'failure'
+        run: sleep 90
+
+      - id: birta_aptr
+        if: steps.birta.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      # Hjartsláttrinn les geymsluna; hér er hofit lesit sem heimrinn sér þat.
+      # Standi þar ǫnnur vika en í geymslunni, er hofit úrelt — ok þat skal sjást.
+      - name: Sjá hofit sem heimrinn sér þat
+        run: |
+          python - <<'PY'
+          import json, sys, time, urllib.request
+          vænt = json.load(open("hof/spa.json", encoding="utf-8"))["vika"]
+          sén = None
+          for atlaga in range(12):
+              try:
+                  slóð = f"https://danrspa.github.io/spa.json?t={time.time()}"
+                  rq = urllib.request.Request(slóð, headers={"Cache-Control": "no-cache"})
+                  sén = json.loads(urllib.request.urlopen(rq, timeout=20).read())["vika"]
+                  if sén == vænt:
+                      print(f"Hofit sýnir {sén}, sem vera skal.")
+                      sys.exit(0)
+              except Exception as e:
+                  sén = f"villa: {e}"
+              time.sleep(15)
+          sys.exit(f"Hofit sýnir {sén}, en geymslan á {vænt}. Hofit er úrelt.")
+          PY
