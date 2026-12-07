@@ -1,12 +1,7 @@
 {
-  "þǫgn": true,
-  "síðasta_spá": "2026-11-23T16:46:28Z",
-  "vika": "2026-V48",
+  "þǫgn": false,
+  "síðasta_spá": "2026-12-07T17:49:52Z",
+  "vika": "2026-V50",
   "brunnr": "groq",
-  "annálar": 26,
-  "síðasta_tilraun": "2026-11-30T17:42:52Z",
-  "sǫk": "Vǫlvan náði engri nýrri spá í fjórum tilraunum (orð tekit ór fyrirsǫgn: 'weight').",
-  "brunnar": [
-    "groq"
-  ]
+  "annálar": 27
 }
