@@ -1,21 +1,21 @@
 {
-  "titill": "Winter Forge",
-  "vísur": "Winter drifts over plains\nSnow blankets fields\nForce expands across realm\nFlame flickers against night\nSteel sings beneath weight\nEcho carries through space",
-  "vika": "2026-V51",
-  "dagr": "2026-12-14",
-  "dagr_heiti": "14.12.2026",
-  "háttr": "Sex línur. Hver lína hefst á nafnorði; engi lýsingarorð.",
+  "titill": "Frostborne Ascension",
+  "vísur": "A distant clash drifts over the frozen ridges.\nFerrous currents stir the sleeping soil.\nSovereign whisper withdraws, empty corridors remain.\nParched gusts scrape the pale crust of the expanse.\nA rising blaze colors the sky with fierce hues.\nThe crystal air trembles under the expanding aurora.\nMetallic trees sway as the unseen tide lifts.\nNew fire ignites the waning veil of the season.",
+  "vika": "2026-V52",
+  "dagr": "2026-12-21",
+  "dagr_heiti": "21.12.2026",
+  "háttr": "Eitt órofit erindi, átta línur, engi rím.",
   "brunnr": "groq",
   "skap": {
     "ófriðr": 2,
     "harmr": 0,
-    "járn": 1,
-    "vald": 7,
-    "þrjózka": 0,
-    "ljós": 4,
+    "járn": 4,
+    "vald": 2,
+    "þrjózka": 2,
+    "ljós": 8,
     "tungl": "vaxandi",
     "árstíð": "hávetr",
     "jafnvægi": false,
-    "hvörf": false
+    "hvörf": true
   }
 }
